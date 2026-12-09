@@ -82,6 +82,7 @@ static bool valid_path(const struct sudoers_context *ctx, const struct sudo_defs
 
 static const char *const retired_defaults[] = {
     "selinux", "role", "type", "apparmor_profile", "privs", "limitprivs",
+    "lecture", "lecture_file", "lecture_status_dir", "insults",
     NULL
 };
 

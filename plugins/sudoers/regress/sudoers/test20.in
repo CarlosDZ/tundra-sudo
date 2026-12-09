@@ -1,10 +1,4 @@
 # Test parsing of tuples
-Defaults	lecture
-Defaults	!lecture
-Defaults	lecture=never
-Defaults	lecture=once
-Defaults	lecture=always
-
 Defaults	listpw
 Defaults	!listpw
 Defaults	listpw=never

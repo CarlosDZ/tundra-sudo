@@ -43,7 +43,6 @@
 
 #include <sudoers.h>
 #include "sudo_auth.h"
-#include <insults.h>
 #include <timestamp.h>
 
 static sudo_auth auth_switch[] = {

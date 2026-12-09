@@ -3,10 +3,6 @@
 
 #define CONFIGURE_ARGS "--prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --localstatedir=/var --libexecdir=/usr/libexec --enable-static-sudoers --disable-shared-libutil --disable-log-client --disable-log-server --disable-intercept --without-ldap --without-sssd --disable-nls --without-sendmail --without-lecture --with-insults=disabled --disable-python --with-pam --disable-zlib --without-noexec --with-ignore-dot --with-env-editor --enable-shell-sets-home --enable-noargs-shell --with-logfac=auth --disable-root-mailer --without-selinux --without-apparmor --enable-pie --with-rundir=/run/sudo --with-vardir=/var/lib/sudo"
 
-#define CLASSIC_INSULTS 1
-
-#define CSOPS_INSULTS 1
-
 #define EDITOR _PATH_VI
 
 #define ENABLE_SUDO_PLUGIN_API 1

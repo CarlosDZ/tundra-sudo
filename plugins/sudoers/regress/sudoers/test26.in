@@ -20,15 +20,12 @@ Defaults !mail_no_user
 Defaults !mail_no_host
 Defaults !mail_no_perms
 Defaults !mail_all_cmnds
-Defaults lecture=always
-Defaults lecture_file=/etc/sudo.lecture
 Defaults authenticate
 Defaults root_sudo
 Defaults shell_noargs
 Defaults set_home
 Defaults always_set_home
 Defaults path_info
-Defaults insults
 Defaults !requiretty
 Defaults env_editor
 Defaults !rootpw
@@ -42,7 +39,6 @@ Defaults timestamp_timeout=.5
 Defaults passwd_timeout=5
 Defaults passwd_tries=3
 Defaults badpass_message="Take off, eh!"
-Defaults lecture_status_dir="/var/lib/sudo/lectured"
 Defaults timestampdir="/run/sudo/ts"
 Defaults timestampowner=root
 Defaults exempt_group=sudo

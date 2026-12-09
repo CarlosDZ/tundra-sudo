@@ -8,7 +8,7 @@
 $VISUDO -csf - <<EOF
 Defaults		syslog=auth
 Defaults>root		!set_logname
-Defaults:FULLTIMERS	!lecture
+Defaults:FULLTIMERS	!requiretty
 Defaults:millert	!authenticate
 Defaults@SERVERS	log_year, logfile=/var/log/sudo.log
 Defaults!PAGERS		noexec
