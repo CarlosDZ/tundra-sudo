@@ -236,9 +236,24 @@ check-unit: $(TEST_PROGS)
 	@env -u LANG -u LANGUAGE LC_ALL=C TEST_BUILD=$(CURDIR)/$(T) \
 		sh tests/regress.sh
 
+SUDOERS = plugins/sudoers
+
+regen:
+	cd $(SUDOERS) && flex toke.l && { cat prologue; sed \
+	    -e 's/^\(#line .*\) "lex\.sudoers\.c"/\1 "toke.c"/' \
+	    -e 's:/\* *FALLTHROUGH *\*/:FALLTHROUGH;:' lex.sudoers.c; } \
+	    >toke.c && rm -f lex.sudoers.c
+	cd $(SUDOERS) && bison -y -d -p sudoers gram.y && { cat prologue; sed \
+	    -e 's/^\(#line .*\) "y\.tab\.c"/\1 "gram.c"/' \
+	    -e '/^# *include <limits.h>/{N;s/__STDC_VERSION__ && 199901 <= __STDC_VERSION__/HAVE_STDINT_H/;}' \
+	    y.tab.c; } >gram.c && sed \
+	    -e 's/^\(#line .*\) "y\.tab\.h"/\1 "gram.h"/' y.tab.h >gram.h && \
+	    rm -f y.tab.c y.tab.h
+	cd $(SUDOERS) && AWK=awk sh mkdefaults -o def_data def_data.in
+
 check: check-unit
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all check check-unit clean
+.PHONY: all check check-unit clean regen

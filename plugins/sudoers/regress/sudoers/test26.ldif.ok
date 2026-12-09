@@ -130,6 +130,5 @@ sudoOption: runas_check_shell
 sudoOption: pam_ruser
 sudoOption: pam_rhost
 sudoOption: runcwd=~
-sudoOption: !selinux
 sudoOption: !admin_flag
 

@@ -112,8 +112,8 @@ struct environment {
  * There is a more limited set of options for sudoedit (the sudo-specific
  * long options are listed first).
  */
-static const char sudo_short_opts[] = "+Aa:BbC:c:D:Eeg:Hh::iKklNnPp:R:r:SsT:t:U:u:Vv";
-static const char edit_short_opts[] = "+Aa:BC:c:D:g:h::KkNnp:R:r:ST:t:u:V";
+static const char sudo_short_opts[] = "+Aa:BbC:c:D:Eeg:Hh::iKklNnPp:R:SsT:U:u:Vv";
+static const char edit_short_opts[] = "+Aa:BC:c:D:g:h::KkNnp:R:ST:u:V";
 static struct option sudo_long_opts[] = {
     /* sudo-specific long options */
     { "background",	no_argument,		NULL,	'b' },
@@ -142,10 +142,8 @@ static struct option sudo_long_opts[] = {
     { "non-interactive", no_argument,		NULL,	'n' },
     { "prompt",		required_argument,	NULL,	'p' },
     { "chroot",		required_argument,	NULL,	'R' },
-    { "role",		required_argument,	NULL,	'r' },
     { "stdin",		no_argument,		NULL,	'S' },
     { "command-timeout",required_argument,	NULL,	'T' },
-    { "type",		required_argument,	NULL,	't' },
     { "user",		required_argument,	NULL,	'u' },
     { "version",	no_argument,		NULL,	'V' },
     { NULL,		no_argument,		NULL,	'\0' },

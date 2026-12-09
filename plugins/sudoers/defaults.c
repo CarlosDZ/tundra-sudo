@@ -80,6 +80,23 @@ static bool valid_path(const struct sudoers_context *ctx, const struct sudo_defs
  */
 #include <def_data.c>
 
+static const char *const retired_defaults[] = {
+    "selinux", "role", "type", "apparmor_profile", "privs", "limitprivs",
+    NULL
+};
+
+static bool
+retired_default(const char *name)
+{
+    const char *const *r;
+
+    for (r = retired_defaults; *r != NULL; r++) {
+	if (strcmp(name, *r) == 0)
+	    return true;
+    }
+    return false;
+}
+
 /*
  * Print version and configure info.
  */
@@ -93,7 +110,7 @@ dump_defaults(void)
     debug_decl(dump_defaults, SUDOERS_DEBUG_DEFAULTS);
 
     for (cur = sudo_defs_table; cur->name; cur++) {
-	if (cur->desc) {
+	if (cur->desc && !retired_default(cur->name)) {
 	    desc = _(cur->desc);
 	    switch (cur->type & T_MASK) {
 		case T_FLAG:
@@ -201,7 +218,8 @@ find_default(const struct sudoers_context *ctx, const char *name,
     debug_decl(find_default, SUDOERS_DEBUG_DEFAULTS);
 
     for (i = 0; sudo_defs_table[i].name != NULL; i++) {
-	if (strcmp(name, sudo_defs_table[i].name) == 0)
+	if (strcmp(name, sudo_defs_table[i].name) == 0 &&
+		!retired_default(name))
 	    debug_return_int(i);
     }
     if (!def_ignore_unknown_defaults) {

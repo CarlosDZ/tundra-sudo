@@ -619,11 +619,6 @@
         },
         {
             "Options": [
-                { "selinux": false }
-            ]
-        },
-        {
-            "Options": [
                 { "admin_flag": false }
             ]
         }

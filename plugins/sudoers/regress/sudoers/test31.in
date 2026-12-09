@@ -1,4 +1,5 @@
-# Test parsing of SELinux, AppArmor and Solaris privilege parsing.
+# SELinux, AppArmor and Solaris privileges are not part of tundra-sudo:
+# their options are syntax errors.
 
 user1 ALL = ROLE=foo_r TYPE=bar_t ALL
 

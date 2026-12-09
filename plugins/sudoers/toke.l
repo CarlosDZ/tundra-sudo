@@ -657,29 +657,6 @@ ALL {
 			    return CHROOT;
 			}
 
-<INITIAL>ROLE {
-			    LEXTRACE("ROLE ");
-			    return ROLE;
-			}
-
-<INITIAL>TYPE {
-			    LEXTRACE("TYPE ");
-			    return TYPE;
-			}
-<INITIAL>APPARMOR_PROFILE {
-			    LEXTRACE("APPARMOR_PROFILE ");
-			    return APPARMOR_PROFILE;
-			}
-<INITIAL>PRIVS {
-			    LEXTRACE("PRIVS ");
-			    return PRIVS;
-			}
-
-<INITIAL>LIMITPRIVS {
-			    LEXTRACE("LIMITPRIVS ");
-			    return LIMITPRIVS;
-			}
-
 [[:upper:]][[:upper:][:digit:]_]* {
 			    if (!fill(sudoerstext, sudoersleng))
 				yyterminate();

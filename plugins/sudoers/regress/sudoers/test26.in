@@ -125,5 +125,4 @@ Defaults runas_check_shell
 Defaults pam_ruser
 Defaults pam_rhost
 Defaults runcwd=~
-Defaults !selinux
 Defaults !admin_flag
