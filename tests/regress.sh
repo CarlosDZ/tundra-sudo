@@ -62,4 +62,9 @@ cd "$B/src" || exit 1
 run ./check_net_ifs
 run ./check_ttyname
 
+cd "$B/fuzz" || exit 1
+run ./fuzz_sudo_conf "$S"/lib/util/regress/corpus/seed/sudo_conf/*
+run ./fuzz_sudoers "$S"/plugins/sudoers/regress/sudoers/*.in
+run ./fuzz_policy "$S"/plugins/sudoers/regress/corpus/seed/policy/*
+
 [ "$rval" -eq 0 ]

@@ -27,6 +27,12 @@ OBJ = $(BUILD)/obj
 TEST_BUILD = $(BUILD)/test
 TEST_OBJ = $(TEST_BUILD)/obj
 UNIT_FLAGS = -g -fsanitize=address,undefined -fno-omit-frame-pointer
+FUZZ_BUILD = $(BUILD)/fuzz
+FUZZ_OBJ = $(FUZZ_BUILD)/obj
+FUZZ_CC = clang
+FUZZ_TIME = 60
+FUZZ_FLAGS = -g -O1 -fno-omit-frame-pointer \
+             -fsanitize=fuzzer-no-link,address,undefined
 
 UTIL_SRCS = $(addprefix lib/util/,basename.c digest.c event.c fatal.c \
             key_val.c gethostname.c gettime.c getgrouplist.c gidlist.c \
@@ -83,14 +89,20 @@ $(TEST_OBJ)/%.o: %.c Makefile config.h pathnames.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(UNIT_FLAGS) $(TUNDRA_HARDEN) $(TUNDRA_INC) \
 		-I$(<D) $(DIR_DEFS) -MMD -MP -c $< -o $@
 
-$(OBJ)/lib/util/%.o $(TEST_OBJ)/lib/util/%.o: DIR_DEFS = -Ilib/util \
-	$(TUNDRA_CONF_DEFS) -DDEFAULT_TEXT_DOMAIN=\"sudo\"
-$(OBJ)/lib/eventlog/%.o $(TEST_OBJ)/lib/eventlog/%.o: DIR_DEFS = -Ilib/eventlog
-$(OBJ)/lib/iolog/%.o $(TEST_OBJ)/lib/iolog/%.o: DIR_DEFS = -Ilib/iolog
-$(OBJ)/src/%.o $(TEST_OBJ)/src/%.o: DIR_DEFS = -Isrc $(TUNDRA_CONF_DEFS) \
+$(FUZZ_OBJ)/%.o: %.c Makefile config.h pathnames.h
+	@mkdir -p $(@D)
+	$(FUZZ_CC) $(CPPFLAGS) $(FUZZ_FLAGS) $(TUNDRA_INC) -I$(<D) $(DIR_DEFS) \
+		-MMD -MP -c $< -o $@
+
+OBJ_DIRS = $(OBJ) $(TEST_OBJ) $(FUZZ_OBJ)
+$(OBJ_DIRS:%=%/lib/util/%.o): DIR_DEFS = -Ilib/util $(TUNDRA_CONF_DEFS) \
+	-DDEFAULT_TEXT_DOMAIN=\"sudo\"
+$(OBJ_DIRS:%=%/lib/eventlog/%.o): DIR_DEFS = -Ilib/eventlog
+$(OBJ_DIRS:%=%/lib/iolog/%.o): DIR_DEFS = -Ilib/iolog
+$(OBJ_DIRS:%=%/src/%.o): DIR_DEFS = -Isrc $(TUNDRA_CONF_DEFS) \
 	-DLOCALEDIR=\"$(PREFIX)/share/locale\"
-$(OBJ)/plugins/sudoers/%.o $(TEST_OBJ)/plugins/sudoers/%.o: \
-	DIR_DEFS = -Iplugins/sudoers $(TUNDRA_SUDOERS_DEFS)
+$(OBJ_DIRS:%=%/plugins/sudoers/%.o): DIR_DEFS = -Iplugins/sudoers \
+	$(TUNDRA_SUDOERS_DEFS)
 
 define archive
 $(1)/$(2): $(patsubst %.c,$(1)/obj/%.o,$(3))
@@ -100,7 +112,7 @@ endef
 
 ARCHIVES = libsudo_util.a:UTIL libeventlog.a:EVENTLOG libiolog.a:IOLOG \
            libparsesudoers.a:PARSE libsudoers.a:SUDOERS
-$(foreach d,$(BUILD) $(TEST_BUILD),$(foreach a,$(ARCHIVES),$(eval $(call \
+$(foreach d,$(BUILD) $(TEST_BUILD) $(FUZZ_BUILD),$(foreach a,$(ARCHIVES),$(eval $(call \
 	archive,$(d),$(word 1,$(subst :, ,$(a))),$($(word 2,$(subst :, ,$(a)))_SRCS)))))
 
 $(BUILD)/sudo: $(SUDO_SRCS:%.c=$(OBJ)/%.o) $(call LIBS_OF,$(BUILD))
@@ -208,6 +220,48 @@ $(eval $(call tprog,$(T)/src/check_ttyname, \
 	$(TO)/src/regress/ttyname/check_ttyname.o $(TO)/src/ttyname.o \
 	$(T)/libsudo_util.a,-lpthread))
 
+SR_FUZZ = plugins/sudoers/regress/fuzz
+FUZZ_SUDO_CONF_SRCS = lib/util/regress/fuzz/fuzz_sudo_conf.c
+FUZZ_SUDOERS_SRCS = $(addprefix plugins/sudoers/,check_aliases.c display.c \
+                    fmtsudoers.c locale.c lookup.c sudoers_ctx_free.c) \
+                    $(SR_FUZZ)/fuzz_stubs.c $(SR_FUZZ)/fuzz_sudoers.c
+FUZZ_POLICY_SRCS = $(addprefix plugins/sudoers/,editor.c env.c env_pattern.c \
+                   gc.c iolog_path_escapes.c locale.c policy.c sethost.c \
+                   serialize_list.c strlcpy_unesc.c strvec_join.c sudoers.c \
+                   sudoers_cb.c sudoers_ctx_free.c sudoers_hooks.c) \
+                   $(SR_FUZZ)/fuzz_stubs.c $(SR_FUZZ)/fuzz_policy.c
+FUZZ_LIBS_sudo_conf = libsudo_util.a
+FUZZ_LIBS_sudoers = libparsesudoers.a libsudo_util.a
+FUZZ_LIBS_policy = libsudoers.a libparsesudoers.a libiolog.a libeventlog.a \
+                   libsudo_util.a
+FUZZERS = sudo_conf sudoers policy
+FUZZ_SRCS_sudo_conf = $(FUZZ_SUDO_CONF_SRCS)
+FUZZ_SRCS_sudoers = $(FUZZ_SUDOERS_SRCS)
+FUZZ_SRCS_policy = $(FUZZ_POLICY_SRCS)
+
+define tfuzz
+$(T)/fuzz/fuzz_$(1): $(FUZZ_SRCS_$(1):%.c=$(TO)/%.o) \
+		$(TO)/lib/fuzzstub/fuzzstub.o $(FUZZ_LIBS_$(1):%=$(T)/%)
+	@mkdir -p $$(@D)
+	$$(TLINK) -o $$@ $(FUZZ_SRCS_$(1):%.c=$(TO)/%.o) \
+		$(TO)/lib/fuzzstub/fuzzstub.o -Wl,--start-group \
+		$(FUZZ_LIBS_$(1):%=$(T)/%) -Wl,--end-group -lpam -lpthread
+TEST_PROGS += $(T)/fuzz/fuzz_$(1)
+endef
+$(foreach f,$(FUZZERS),$(eval $(call tfuzz,$(f))))
+
+define fuzzer
+$(FUZZ_BUILD)/fuzz_$(1): $(FUZZ_SRCS_$(1):%.c=$(FUZZ_OBJ)/%.o) \
+		$(FUZZ_LIBS_$(1):%=$(FUZZ_BUILD)/%)
+	$$(FUZZ_CC) -g -fsanitize=fuzzer,address,undefined -o $$@ \
+		$(FUZZ_SRCS_$(1):%.c=$(FUZZ_OBJ)/%.o) -Wl,--start-group \
+		$(FUZZ_LIBS_$(1):%=$(FUZZ_BUILD)/%) -Wl,--end-group -lpam -lpthread
+endef
+$(foreach f,$(FUZZERS),$(eval $(call fuzzer,$(f))))
+
+fuzz: $(FUZZERS:%=$(FUZZ_BUILD)/fuzz_%)
+	sh tests/fuzz.sh $(FUZZ_BUILD) $(FUZZ_TIME)
+
 $(T)/%/regress/harness: %/regress/harness.in
 	@mkdir -p $(@D)
 	sed -e 's|@abs_srcdir@|$(CURDIR)/$*/regress|' \
@@ -241,4 +295,4 @@ check: check-unit
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all check check-unit clean regen
+.PHONY: all check check-unit clean regen fuzz
