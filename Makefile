@@ -112,7 +112,7 @@ endef
 
 ARCHIVES = libsudo_util.a:UTIL libeventlog.a:EVENTLOG libiolog.a:IOLOG \
            libparsesudoers.a:PARSE libsudoers.a:SUDOERS
-$(foreach d,$(BUILD) $(TEST_BUILD) $(FUZZ_BUILD),$(foreach a,$(ARCHIVES),$(eval $(call \
+$(foreach d,$(BUILD) $(TEST_BUILD) $(FUZZ_BUILD) $(BUILD)/sys,$(foreach a,$(ARCHIVES),$(eval $(call \
 	archive,$(d),$(word 1,$(subst :, ,$(a))),$($(word 2,$(subst :, ,$(a)))_SRCS)))))
 
 $(BUILD)/sudo: $(SUDO_SRCS:%.c=$(OBJ)/%.o) $(call LIBS_OF,$(BUILD))
@@ -290,7 +290,37 @@ regen:
 	    rm -f y.tab.c y.tab.h
 	cd $(SUDOERS) && AWK=awk sh mkdefaults -o def_data def_data.in
 
-check: check-unit
+SYS_BUILD = $(BUILD)/sys
+SYS_OBJ = $(SYS_BUILD)/obj
+SYS_ROOT = /var/tmp/tundra-sudo-test
+
+$(SYS_OBJ)/%.o: %.c Makefile config.h pathnames.h
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(TUNDRA_HARDEN) $(TUNDRA_INC) -I$(<D) \
+		$(DIR_DEFS) -D_PATH_SUDO_TIMEDIR=\"$(SYS_ROOT)/ts\" -MMD -MP \
+		-c $< -o $@
+
+$(SYS_OBJ)/%.o: SYSCONFDIR = $(SYS_ROOT)
+$(SYS_OBJ)/lib/util/%.o: DIR_DEFS = -Ilib/util $(TUNDRA_CONF_DEFS) \
+	-DDEFAULT_TEXT_DOMAIN=\"sudo\"
+$(SYS_OBJ)/lib/eventlog/%.o: DIR_DEFS = -Ilib/eventlog
+$(SYS_OBJ)/lib/iolog/%.o: DIR_DEFS = -Ilib/iolog
+$(SYS_OBJ)/src/%.o: DIR_DEFS = -Isrc $(TUNDRA_CONF_DEFS) \
+	-DLOCALEDIR=\"$(PREFIX)/share/locale\"
+$(SYS_OBJ)/plugins/sudoers/%.o: DIR_DEFS = -Iplugins/sudoers \
+	$(TUNDRA_SUDOERS_DEFS)
+
+$(SYS_BUILD)/sudo: $(SUDO_SRCS:%.c=$(SYS_OBJ)/%.o) $(call LIBS_OF,$(SYS_BUILD))
+	$(CC) $(CFLAGS) $(LDFLAGS) $(TUNDRA_LDHARDEN) -o $@ \
+		$(SUDO_SRCS:%.c=$(SYS_OBJ)/%.o) -Wl,--start-group \
+		$(call LIBS_OF,$(SYS_BUILD)) -Wl,--end-group $(TUNDRA_LIBS)
+
+$(SYS_BUILD)/visudo: $(VISUDO_SRCS:%.c=$(SYS_OBJ)/%.o) \
+		$(SYS_BUILD)/libparsesudoers.a $(SYS_BUILD)/libsudo_util.a
+	$(CC) $(CFLAGS) $(LDFLAGS) $(TUNDRA_LDHARDEN) -o $@ $^ -lpthread
+
+check: all check-unit $(SYS_BUILD)/sudo $(SYS_BUILD)/visudo
+	@sh tests/sys/run.sh $(SYS_ROOT)
 
 install: all
 	install -Dm4755 $(BUILD)/sudo $(DESTDIR)$(PREFIX)/bin/sudo
