@@ -99,13 +99,6 @@ Defaults case_insensitive_user
 Defaults case_insensitive_group
 Defaults log_allowed
 Defaults log_denied
-Defaults !log_servers
-Defaults log_server_timeout=10
-Defaults log_server_keepalive
-Defaults !log_server_cabundle
-Defaults !log_server_peer_cert
-Defaults !log_server_peer_key
-Defaults !log_server_verify
 Defaults runas_allow_unknown_id
 Defaults runas_check_shell
 Defaults pam_ruser

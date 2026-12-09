@@ -86,6 +86,9 @@ static const char *const retired_defaults[] = {
     "mail_always", "mail_badpass", "mail_no_user", "mail_no_host",
     "mail_no_perms", "mail_all_cmnds", "mailerpath", "mailerflags", "mailto",
     "mailfrom", "mailsub", "use_netgroups", "netgroup_tuple", "runchroot",
+    "log_servers", "log_server_timeout", "log_server_keepalive",
+    "log_server_cabundle", "log_server_peer_cert", "log_server_peer_key",
+    "log_server_verify",
     NULL
 };
 

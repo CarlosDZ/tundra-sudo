@@ -55,7 +55,7 @@ SUDOERS_SRCS = plugins/sudoers/auth/sudo_auth.c plugins/sudoers/auth/pam.c \
                check_util.c display.c editor.c env.c sudoers_hooks.c \
                env_pattern.c file.c find_path.c fmtsudoers.c gc.c goodpath.c \
                group_plugin.c interfaces.c iolog.c iolog_path_escapes.c \
-               locale.c log_client.c logging.c lookup.c policy.c prompt.c \
+               locale.c logging.c lookup.c policy.c prompt.c \
                serialize_list.c set_perms.c sethost.c starttime.c \
                strlcpy_unesc.c strvec_join.c sudo_nss.c sudoers.c \
                sudoers_cb.c sudoers_ctx_free.c timestamp.c unesc_str.c)
@@ -186,7 +186,7 @@ $(eval $(call sudoers_test,check_starttime,starttime/check_starttime, \
 $(eval $(call sudoers_test,check_unesc,unescape/check_unesc,strlcpy_unesc \
 	strvec_join sudoers_debug unesc_str))
 $(eval $(call sudoers_test,check_iolog_plugin,iolog_plugin/check_iolog_plugin, \
-	iolog log_client locale pwutil pwutil_impl redblack strlist \
+	iolog locale pwutil pwutil_impl redblack strlist \
 	sudoers_debug unesc_str,$(T)/libiolog.a $(T)/libeventlog.a))
 
 TESTSUDOERS_OBJS = $(patsubst %,$(SO)/%.o,check_util fmtsudoers \
