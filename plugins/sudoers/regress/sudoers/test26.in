@@ -40,7 +40,6 @@ Defaults secure_path="/usr/bin:/usr/sbin:/bin:/sbin"
 Defaults editor=/usr/bin/vi
 Defaults listpw=any
 Defaults verifypw=all
-Defaults noexec
 Defaults ignore_local_sudoers
 Defaults closefrom=3
 Defaults closefrom_override

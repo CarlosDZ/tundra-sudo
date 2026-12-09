@@ -2,7 +2,7 @@
 # Verify that all command tags are parsed OK.
 # See https://bugzilla.sudo.ws/show_bug.cgi?id=437
 #
-user2 ALL = NOPASSWD: NOEXEC: SETENV: /usr/bin/vi:\
-      ALL = PASSWD: EXEC: NOSETENV: /usr/bin/echo
+user2 ALL = NOPASSWD: SETENV: /usr/bin/vi:\
+      ALL = PASSWD: NOSETENV: /usr/bin/echo
 user4 ALL = FOLLOW: sudoedit /etc/motd:\
       ALL = NOFOLLOW: sudoedit /home/*/*

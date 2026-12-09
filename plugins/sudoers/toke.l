@@ -485,26 +485,6 @@ PASSWD[[:blank:]]*:	{
 			    	return PASSWD;
 			}
 
-NOEXEC[[:blank:]]*:	{
-			    	LEXTRACE("NOEXEC ");
-			    	return NOEXEC;
-			}
-
-EXEC[[:blank:]]*:	{
-			    	LEXTRACE("EXEC ");
-			    	return EXEC;
-			}
-
-INTERCEPT[[:blank:]]*:	{
-			    	LEXTRACE("INTERCEPT ");
-			    	return INTERCEPT;
-			}
-
-NOINTERCEPT[[:blank:]]*: {
-			    	LEXTRACE("NOINTERCEPT ");
-			    	return NOINTERCEPT;
-			}
-
 SETENV[[:blank:]]*:	{
 			    	LEXTRACE("SETENV ");
 			    	return SETENV;

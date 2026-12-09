@@ -11,7 +11,7 @@ Defaults>root		!set_logname
 Defaults:FULLTIMERS	!requiretty
 Defaults:millert	!authenticate
 Defaults@SERVERS	log_year, logfile=/var/log/sudo.log
-Defaults!PAGERS		noexec
+Defaults!PAGERS		!use_pty
 
 Defaults		env_keep -= "HOME"
 Defaults		env_keep =  "COLORS DISPLAY HOSTNAME HISTSIZE KDEDIR LS_COLORS"

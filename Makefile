@@ -42,7 +42,6 @@ IOLOG_SRCS = $(addprefix lib/iolog/,iolog_close.c iolog_conf.c \
              iolog_mkdirs.c iolog_mkdtemp.c iolog_mkpath.c iolog_nextid.c \
              iolog_open.c iolog_openat.c iolog_path.c iolog_swapids.c \
              iolog_util.c iolog_write.c)
-PROTOBUF_SRCS = lib/protobuf-c/protobuf-c.c
 PARSE_SRCS = $(addprefix plugins/sudoers/,alias.c b64_decode.c canon_path.c \
              defaults.c digestname.c exptilde.c filedigest.c gentime.c gram.c \
              match.c match_addr.c match_command.c match_digest.c \
@@ -58,9 +57,9 @@ SUDOERS_SRCS = plugins/sudoers/auth/sudo_auth.c plugins/sudoers/auth/pam.c \
                strlcpy_unesc.c strvec_join.c sudo_nss.c sudoers.c \
                sudoers_cb.c sudoers_ctx_free.c timestamp.c unesc_str.c)
 SUDO_SRCS = $(addprefix src/,conversation.c copy_file.c edit_open.c \
-            env_hooks.c exec.c exec_common.c exec_intercept.c exec_iolog.c \
-            exec_monitor.c exec_nopty.c exec_preload.c exec_ptrace.c \
-            exec_pty.c get_pty.c hooks.c limits.c load_plugins.c net_ifs.c \
+            env_hooks.c exec.c exec_common.c exec_iolog.c exec_monitor.c \
+            exec_nointercept.c exec_nopty.c exec_pty.c get_pty.c hooks.c \
+            limits.c load_plugins.c net_ifs.c \
             parse_args.c preserve_fds.c signal.c sudo.c sudo_edit.c \
             suspend_parent.c tgetpass.c ttyname.c utmp.c preload.c)
 VISUDO_SRCS = $(addprefix plugins/sudoers/,check_aliases.c editor.c \
@@ -68,7 +67,7 @@ VISUDO_SRCS = $(addprefix plugins/sudoers/,check_aliases.c editor.c \
               sudo_printf.c sudoers_ctx_free.c visudo.c visudo_cb.c)
 
 LIBS_OF = $(1)/libsudoers.a $(1)/libparsesudoers.a $(1)/libiolog.a \
-          $(1)/libeventlog.a $(1)/libprotobuf.a $(1)/libsudo_util.a
+          $(1)/libeventlog.a $(1)/libsudo_util.a
 
 all: $(BUILD)/sudo $(BUILD)/visudo
 
@@ -98,7 +97,7 @@ $(1)/$(2): $(patsubst %.c,$(1)/obj/%.o,$(3))
 endef
 
 ARCHIVES = libsudo_util.a:UTIL libeventlog.a:EVENTLOG libiolog.a:IOLOG \
-           libprotobuf.a:PROTOBUF libparsesudoers.a:PARSE libsudoers.a:SUDOERS
+           libparsesudoers.a:PARSE libsudoers.a:SUDOERS
 $(foreach d,$(BUILD) $(TEST_BUILD),$(foreach a,$(ARCHIVES),$(eval $(call \
 	archive,$(d),$(word 1,$(subst :, ,$(a))),$($(word 2,$(subst :, ,$(a)))_SRCS)))))
 

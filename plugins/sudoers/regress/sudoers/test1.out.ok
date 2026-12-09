@@ -1,4 +1,4 @@
 Parses OK
 
-user2 ALL = SETENV: NOEXEC: NOPASSWD: /usr/bin/vi : ALL = NOSETENV: EXEC: PASSWD: /usr/bin/echo
+user2 ALL = SETENV: NOPASSWD: /usr/bin/vi : ALL = NOSETENV: PASSWD: /usr/bin/echo
 user4 ALL = FOLLOW: sudoedit /etc/motd : ALL = NOFOLLOW: sudoedit /home/*/*
