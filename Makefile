@@ -32,8 +32,7 @@ UTIL_SRCS = $(addprefix lib/util/,basename.c digest.c event.c fatal.c \
             rcstr.c regex.c roundup.c secure_path.c setgroups.c strsplit.c \
             strtobool.c strtoid.c strtomode.c strtonum.c sudo_conf.c \
             sudo_debug.c sudo_dso.c term.c ttyname_dev.c ttysize.c uuid.c \
-            event_poll.c arc4random.c arc4random_uniform.c getentropy.c \
-            freezero.c pw_dup.c closefrom.c mktemp.c sha2.c sig2str.c \
+            event_poll.c freezero.c pw_dup.c mktemp.c sha2.c sig2str.c \
             str2sig.c)
 EVENTLOG_SRCS = $(addprefix lib/eventlog/,eventlog.c eventlog_conf.c \
                 eventlog_free.c logwrap.c parse_json.c)
@@ -126,7 +125,7 @@ endef
 
 TEST_PROGS =
 
-UTIL_TESTS = closefrom/closefrom_test digest/digest_test \
+UTIL_TESTS = digest/digest_test \
              getgrouplist/getgrouplist_test hexchar/hexchar_test \
              tailq/hltq_test json/json_test mktemp/mktemp_test \
              multiarch/multiarch_test open_parent_dir/open_parent_dir_test \

@@ -14,7 +14,7 @@ run() {
 }
 
 cd "$B/lib/util" || exit 1
-for t in closefrom_test digest_test mktemp_test getgrouplist_test \
+for t in digest_test mktemp_test getgrouplist_test \
 	hexchar_test hltq_test json_test multiarch_test open_parent_dir_test \
 	parse_gids_test progname_test regex_test strsplit_test strtobool_test \
 	strtoid_test strtomode_test strtonum_test uuid_test; do
