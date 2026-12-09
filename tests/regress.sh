@@ -58,7 +58,7 @@ run ./check_iolog_plugin regress/iolog_plugin/iolog
 run ./check_serialize_list
 run ./check_starttime
 run ./check_unesc
-for g in sudoers testsudoers visudo cvtsudoers; do
+for g in sudoers testsudoers visudo; do
 	run sh regress/harness "$g"
 done
 

@@ -65,13 +65,6 @@ sudoers)
 	out_ok="$srcdir/regress/sudoers/${test}.out.ok"
 	toke="$builddir/regress/sudoers/${test}.toke"
 	toke_ok="$srcdir/regress/sudoers/${test}.toke.ok"
-	json="$builddir/regress/sudoers/${test}.json"
-	json_ok="$srcdir/regress/sudoers/${test}.json.ok"
-	ldif="$builddir/regress/sudoers/${test}.ldif"
-	ldif_ok="$srcdir/regress/sudoers/${test}.ldif.ok"
-	ldif2sudo="$builddir/regress/sudoers/${test}.ldif2sudo"
-	ldif2sudo_ok="$srcdir/regress/sudoers/${test}.ldif2sudo.ok"
-	sudo="$builddir/regress/sudoers/${test}.sudo"
 
 	$builddir/testsudoers -dt <$in >$out 2>$toke || true
 	ntests=`expr $ntests + 1`
@@ -94,61 +87,6 @@ sudoers)
 	    echo "$group/$test (toke): FAIL"
 	    diff $toke $toke_ok || true
 	fi
-
-	$builddir/cvtsudoers -c "" -f json $in >$json 2>/dev/null || true
-	ntests=`expr $ntests + 1`
-	if cmp $json $json_ok >/dev/null; then
-	    $JQ empty < $json
-	    if [ $? -ne 0 ]; then
-		errors=`expr $errors + 1`
-		echo "$group/$test (json): FAIL"
-	    elif [ $verbose -eq 1 ]; then
-		echo "$group/$test (json): OK"
-	    fi
-	else
-	    errors=`expr $errors + 1`
-	    echo "$group/$test (json): FAIL"
-	    diff $json $json_ok || true
-	fi
-
-	SUDOERS_BASE="ou=SUDOers,dc=sudo,dc=ws" \
-	    $builddir/cvtsudoers -c "" -f ldif < $in >$ldif 2>/dev/null || true
-	ntests=`expr $ntests + 1`
-	if cmp $ldif $ldif_ok >/dev/null; then
-	    if [ $verbose -eq 1 ]; then
-		echo "$group/$test (ldif): OK"
-	    fi
-	else
-	    errors=`expr $errors + 1`
-	    echo "$group/$test: (ldif) FAIL"
-	    diff $ldif $ldif_ok || true
-	fi
-
-	$builddir/cvtsudoers -c "" -f sudoers $in >$sudo 2>/dev/null || true
-	ntests=`expr $ntests + 1`
-	if $builddir/visudo -qcf $sudo; then
-	    if [ $verbose -eq 1 ]; then
-		echo "$group/$test (reparse): OK"
-	    fi
-	else
-	    errors=`expr $errors + 1`
-	    echo "$group/$test: (reparse) FAIL"
-	    $builddir/visudo -cf $sudo || true
-	fi
-
-	if test -s $ldif_ok; then
-	    $builddir/cvtsudoers -c "" -i ldif -f sudoers $ldif_ok >$ldif2sudo || true
-	    ntests=`expr $ntests + 1`
-	    if cmp $ldif2sudo $ldif2sudo_ok >/dev/null; then
-		if [ $verbose -eq 1 ]; then
-		    echo "$group/$test (ldif2sudo): OK"
-		fi
-	    else
-		errors=`expr $errors + 1`
-		echo "$group/$test: (ldif2sudo) FAIL"
-		diff $ldif $ldif_ok || true
-	    fi
-	fi
     done
     ${AWK-awk} -v group=$group -v ntests=$ntests -v errors=$errors \
 	'END {printf("%s: %d tests run, %d errors, %d%% success rate\n", group, ntests, errors, (ntests - errors) * 100 / ntests)}' < /dev/null
@@ -159,7 +97,6 @@ sudoers)
 *)
     TESTSUDOERS=$builddir/testsudoers; export TESTSUDOERS
     VISUDO=$builddir/visudo; export VISUDO
-    CVTSUDOERS=$builddir/cvtsudoers; export CVTSUDOERS
     mkdir -p "regress/$group"
     if [ $# -eq 0 ]; then
 	tests=

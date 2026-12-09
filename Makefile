@@ -17,7 +17,6 @@ TUNDRA_CONF_DEFS = -D_PATH_SUDO_CONF=\"$(SYSCONFDIR)/sudo.conf\"
 TUNDRA_SUDOERS_DEFS = -DLIBDIR=\"$(PREFIX)/lib\" \
                       -DLOCALEDIR=\"$(PREFIX)/share/locale\" \
                       -D_PATH_SUDOERS=\"$(SYSCONFDIR)/sudoers\" \
-                      -D_PATH_CVTSUDOERS_CONF=\"$(SYSCONFDIR)/cvtsudoers.conf\" \
                       -DSUDOERS_UID=0 -DSUDOERS_GID=0 -DSUDOERS_MODE=0440
 
 BUILD = build
@@ -195,12 +194,6 @@ TESTSUDOERS_OBJS = $(patsubst %,$(SO)/%.o,check_util fmtsudoers \
                    lookup parse_ldif sethost sudo_printf sudoers_ctx_free \
                    testsudoers testsudoers_pwutil tsgetgrpw tsgetusershell) \
                    $(TO)/src/net_ifs.o
-CVTSUDOERS_OBJS = $(patsubst %,$(SO)/%.o,b64_encode cvtsudoers \
-                  cvtsudoers_csv cvtsudoers_json cvtsudoers_ldif \
-                  cvtsudoers_merge cvtsudoers_pwutil fmtsudoers \
-                  fmtsudoers_cvt ldap_util locale parse_ldif sethost stubs \
-                  sudo_printf sudoers_ctx_free testsudoers_pwutil tsgetgrpw \
-                  tsgetusershell)
 $(SO)/tsgetusershell.o: lib/util/getusershell.c Makefile config.h pathnames.h
 	@mkdir -p $(@D)
 	{ printf '#define TESTSUDOERS\n\n'; \
@@ -211,8 +204,6 @@ $(SO)/tsgetusershell.o: lib/util/getusershell.c Makefile config.h pathnames.h
 
 $(eval $(call tprog,$(T)/plugins/sudoers/testsudoers,$(TESTSUDOERS_OBJS) \
 	$(T)/libparsesudoers.a $(T)/libsudo_util.a,-lpam -lpthread))
-$(eval $(call tprog,$(T)/plugins/sudoers/cvtsudoers,$(CVTSUDOERS_OBJS) \
-	$(T)/libparsesudoers.a $(T)/libsudo_util.a,-lpthread))
 $(eval $(call tprog,$(T)/plugins/sudoers/visudo,$(VISUDO_SRCS:%.c=$(TO)/%.o) \
 	$(T)/libparsesudoers.a $(T)/libsudo_util.a,-lpthread))
 
