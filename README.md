@@ -17,6 +17,10 @@ sudo -l                    # what you may run
 sudo -k                    # forget the password now
 ```
 
+There are no man pages yet: those of sudo tell of what this fork took out, and
+they will be adapted when Tundra has a man reader. Until then, this README and
+`sudo --help` are the reference.
+
 ## What is not here
 
 | Part | What happens if it is used |

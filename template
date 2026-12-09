@@ -6,6 +6,8 @@ build_style=gnu-makefile
 make_check_target=check-unit
 conf_files="/etc/sudoers /etc/pam.d/sudo"
 makedepends="pam-devel"
+conflicts="sudo>=0"
+replaces="sudo>=0"
 short_desc="Run commands as another user, a trimmed fork of sudo 1.9.17p2"
 maintainer="Tundra OS <CarlosDZ@tundra>"
 license="ISC"
