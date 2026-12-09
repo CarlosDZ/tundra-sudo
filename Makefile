@@ -1,3 +1,6 @@
+MAKEFLAGS += --no-builtin-rules
+.SUFFIXES:
+
 CC = gcc
 VERSION = $(shell grep '^version=' metapkg | cut -d= -f2)
 
