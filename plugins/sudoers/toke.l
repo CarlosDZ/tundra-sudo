@@ -634,13 +634,6 @@ ALL {
 			    return CWD;
 			}
 
-<INITIAL>CHROOT {
-			    LEXTRACE("CHROOT ");
-			    prev_state = YY_START;
-			    BEGIN EXPECTPATH;
-			    return CHROOT;
-			}
-
 [[:upper:]][[:upper:][:digit:]_]* {
 			    if (!fill(sudoerstext, sudoersleng))
 				yyterminate();

@@ -10,7 +10,6 @@ echo "Testing alias definitions using reserved words"
 echo ""
 $TESTSUDOERS -d <<EOF 2>&1
 Cmnd_Alias ALL=ALL
-Cmnd_Alias CHROOT=foo
 User_Alias TIMEOUT=foo
 Runas_Alias CWD=bar
 Host_Alias NOTBEFORE=baz

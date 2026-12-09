@@ -112,8 +112,8 @@ struct environment {
  * There is a more limited set of options for sudoedit (the sudo-specific
  * long options are listed first).
  */
-static const char sudo_short_opts[] = "+Aa:BbC:c:D:Eeg:Hh::iKklNnPp:R:SsT:U:u:Vv";
-static const char edit_short_opts[] = "+Aa:BC:c:D:g:h::KkNnp:R:ST:u:V";
+static const char sudo_short_opts[] = "+Aa:BbC:c:D:Eeg:HhiKklNnPp:SsT:U:u:Vv";
+static const char edit_short_opts[] = "+Aa:BC:c:D:g:hKkNnp:ST:u:V";
 static struct option sudo_long_opts[] = {
     /* sudo-specific long options */
     { "background",	no_argument,		NULL,	'b' },
@@ -136,12 +136,10 @@ static struct option sudo_long_opts[] = {
     { "chdir",		required_argument,	NULL,	'D' },
     { "group",		required_argument,	NULL,	'g' },
     { "help",		no_argument,		NULL,	'h' },
-    { "host",		required_argument,	NULL,	OPT_HOSTNAME },
     { "reset-timestamp", no_argument,		NULL,	'k' },
     { "no-update",	no_argument,		NULL,	'N' },
     { "non-interactive", no_argument,		NULL,	'n' },
     { "prompt",		required_argument,	NULL,	'p' },
-    { "chroot",		required_argument,	NULL,	'R' },
     { "stdin",		no_argument,		NULL,	'S' },
     { "command-timeout",required_argument,	NULL,	'T' },
     { "user",		required_argument,	NULL,	'u' },
@@ -371,35 +369,12 @@ parse_args(int argc, char **argv, const char *shell, int *old_optind,
 		    SET(flags, MODE_RESET_HOME);
 		    break;
 		case 'h':
-		    if (optarg == NULL) {
-			/*
-			 * Optional args support -hhostname, not -h hostname.
-			 * If we see a non-option after the -h flag, treat as
-			 * remote host and bump optind to skip over it.
-			 */
-			if (got_host_flag && argv[optind] != NULL &&
-			    argv[optind][0] != '-' && !is_envar) {
-			    if (sudo_settings[ARG_REMOTE_HOST].value != NULL)
-				usage();
-			    sudo_settings[ARG_REMOTE_HOST].value = argv[optind++];
-			    continue;
-			}
-			if (mode && mode != MODE_HELP) {
-			    if (strcmp(progname, "sudoedit") != 0)
-				usage_excl();
-			}
-			mode = MODE_HELP;
-			valid_flags = 0;
-			break;
+		    if (mode && mode != MODE_HELP) {
+			if (strcmp(progname, "sudoedit") != 0)
+			    usage_excl();
 		    }
-		    FALLTHROUGH;
-		case OPT_HOSTNAME:
-		    assert(optarg != NULL);
-		    if (*optarg == '\0')
-			usage();
-		    if (sudo_settings[ARG_REMOTE_HOST].value != NULL)
-			usage();
-		    sudo_settings[ARG_REMOTE_HOST].value = optarg;
+		    mode = MODE_HELP;
+		    valid_flags = 0;
 		    break;
 		case 'i':
 		    sudo_settings[ARG_LOGIN_SHELL].value = "true";
@@ -445,16 +420,6 @@ parse_args(int argc, char **argv, const char *shell, int *old_optind,
 		    if (sudo_settings[ARG_PROMPT].value != NULL)
 			usage();
 		    sudo_settings[ARG_PROMPT].value = optarg;
-		    break;
-		case 'R':
-		    assert(optarg != NULL);
-		    if (*optarg == '\0')
-			usage();
-		    if (sudo_settings[ARG_CHROOT].value != NULL)
-			usage();
-		    sudo_warnx("%s",
-			U_("the -R option will be removed in a future version of sudo"));
-		    sudo_settings[ARG_CHROOT].value = optarg;
 		    break;
 #ifdef HAVE_SELINUX
 		case 'r':
@@ -819,8 +784,6 @@ help(void)
     }
     sudo_lbuf_append(&lbuf, "  -h, --help                    %s\n",
 	_("display help message and exit"));
-    sudo_lbuf_append(&lbuf, "  -h, --host=host               %s\n",
-	_("run command on host (if supported by plugin)"));
     if (!sudoedit) {
 	sudo_lbuf_append(&lbuf, "  -i, --login                   %s\n",
 	    _("run login shell as the target user; a command may also be specified"));
@@ -841,8 +804,6 @@ help(void)
     }
     sudo_lbuf_append(&lbuf, "  -p, --prompt=prompt           %s\n",
 	_("use the specified password prompt"));
-    sudo_lbuf_append(&lbuf, "  -R, --chroot=directory        %s\n",
-	_("change the root directory before running command"));
 #ifdef HAVE_SELINUX
     sudo_lbuf_append(&lbuf, "  -r, --role=role               %s\n",
 	_("create SELinux security context with specified role"));

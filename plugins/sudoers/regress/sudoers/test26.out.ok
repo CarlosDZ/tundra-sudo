@@ -4,7 +4,6 @@ Defaults fqdn
 Defaults runas_default=root
 Defaults tty_tickets
 Defaults umask=022
-Defaults runchroot=/
 Defaults logfile=/var/log/sudo
 Defaults log_format=json
 Defaults syslog=auth, syslog_badpri=alert, syslog_goodpri=notice
