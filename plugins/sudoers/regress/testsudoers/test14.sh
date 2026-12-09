@@ -20,6 +20,6 @@ printf "Cmnd_Alias FOO=/bin/bar" | $TESTSUDOERS -d
 echo ""
 echo "Testing Defaults without a newline"
 echo ""
-printf "Defaults log_output" | $TESTSUDOERS -d
+printf "Defaults use_pty" | $TESTSUDOERS -d
 
 exit 0

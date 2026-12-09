@@ -15,4 +15,4 @@ Testing Defaults without a newline
 
 Parses OK
 
-Defaults log_output
+Defaults use_pty

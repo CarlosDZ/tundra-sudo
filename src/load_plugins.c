@@ -442,13 +442,6 @@ sudo_load_plugins(void)
 
 	/* Default audit plugin, optional (sudoers < 1.9.1 lack this) */
 	(void)sudo_load_sudoers_plugin("sudoers_audit", true);
-
-	/* Default I/O plugin */
-	if (TAILQ_EMPTY(&io_plugins)) {
-	    ret = sudo_load_sudoers_plugin("sudoers_io", false);
-	    if (!ret)
-		goto done;
-	}
     } else if (strcmp(policy_plugin.name, "sudoers_policy") == 0) {
 	/*
 	 * If policy plugin is sudoers_policy but there is no sudoers_audit

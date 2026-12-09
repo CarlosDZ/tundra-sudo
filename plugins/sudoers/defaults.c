@@ -88,7 +88,10 @@ static const char *const retired_defaults[] = {
     "mailfrom", "mailsub", "use_netgroups", "netgroup_tuple", "runchroot",
     "log_servers", "log_server_timeout", "log_server_keepalive",
     "log_server_cabundle", "log_server_peer_cert", "log_server_peer_key",
-    "log_server_verify",
+    "log_server_verify", "log_input", "log_output", "log_stdin", "log_ttyin",
+    "log_stdout", "log_stderr", "log_ttyout", "compress_io", "iolog_dir",
+    "iolog_file", "iolog_flush", "iolog_user", "iolog_group", "iolog_mode",
+    "maxseq", "ignore_iolog_errors", "log_passwords", "passprompt_regex",
     NULL
 };
 

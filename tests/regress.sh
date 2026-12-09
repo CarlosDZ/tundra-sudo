@@ -36,15 +36,12 @@ run diff regress/logwrap/check_wrap.out "$E/logwrap/check_wrap.out.ok"
 
 cd "$B/lib/iolog" || exit 1
 I=$S/lib/iolog/regress
-run ./check_iolog_filter "$I"/iolog_filter/test[1-9]*
 run ./check_iolog_path "$I/iolog_path/data"
 run ./check_iolog_mkpath
-run ./check_iolog_timing
-run ./host_port_test
 
 cd "$B/plugins/sudoers" || exit 1
 P=$S/plugins/sudoers/regress
-mkdir -p regress/parser regress/iolog_plugin
+mkdir -p regress/parser
 run ./check_addr "$P/parser/check_addr.in"
 run ./check_base64
 ./check_digest >regress/parser/check_digest.out
@@ -54,7 +51,6 @@ run ./check_env_pattern "$P/env_match/data"
 run ./check_exptilde
 run ./check_fill
 run ./check_gentime
-run ./check_iolog_plugin regress/iolog_plugin/iolog
 run ./check_serialize_list
 run ./check_starttime
 run ./check_unesc

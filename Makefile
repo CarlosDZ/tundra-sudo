@@ -37,13 +37,11 @@ UTIL_SRCS = $(addprefix lib/util/,basename.c digest.c event.c fatal.c \
             str2sig.c)
 EVENTLOG_SRCS = $(addprefix lib/eventlog/,eventlog.c eventlog_conf.c \
                 eventlog_free.c logwrap.c parse_json.c)
-IOLOG_SRCS = $(addprefix lib/iolog/,host_port.c hostcheck.c \
-             iolog_clearerr.c iolog_close.c iolog_conf.c iolog_eof.c \
-             iolog_filter.c iolog_flush.c iolog_gets.c iolog_json.c \
-             iolog_legacy.c iolog_loginfo.c iolog_mkdirs.c iolog_mkdtemp.c \
-             iolog_mkpath.c iolog_nextid.c iolog_open.c iolog_openat.c \
-             iolog_path.c iolog_read.c iolog_seek.c iolog_swapids.c \
-             iolog_timing.c iolog_util.c iolog_write.c)
+IOLOG_SRCS = $(addprefix lib/iolog/,iolog_close.c iolog_conf.c \
+             iolog_filter.c iolog_json.c iolog_legacy.c iolog_loginfo.c \
+             iolog_mkdirs.c iolog_mkdtemp.c iolog_mkpath.c iolog_nextid.c \
+             iolog_open.c iolog_openat.c iolog_path.c iolog_swapids.c \
+             iolog_util.c iolog_write.c)
 PROTOBUF_SRCS = lib/protobuf-c/protobuf-c.c
 PARSE_SRCS = $(addprefix plugins/sudoers/,alias.c b64_decode.c canon_path.c \
              defaults.c digestname.c exptilde.c filedigest.c gentime.c gram.c \
@@ -152,9 +150,7 @@ $(foreach t,store_json_test store_sudo_test,$(eval $(call tprog, \
 	$(T)/lib/eventlog/$(t),$(EL)/regress/eventlog_store/$(t).o \
 	$(T)/libeventlog.a $(T)/libsudo_util.a,-lpthread)))
 
-IOLOG_TESTS = iolog_filter/check_iolog_filter iolog_mkpath/check_iolog_mkpath \
-              iolog_path/check_iolog_path iolog_timing/check_iolog_timing \
-              host_port/host_port_test
+IOLOG_TESTS = iolog_mkpath/check_iolog_mkpath iolog_path/check_iolog_path
 $(foreach t,$(IOLOG_TESTS),$(eval $(call tprog,$(T)/lib/iolog/$(notdir $(t)), \
 	$(TO)/lib/iolog/regress/$(t).o $(T)/libiolog.a $(T)/libeventlog.a \
 	$(T)/libsudo_util.a,-lpthread)))
@@ -185,9 +181,6 @@ $(eval $(call sudoers_test,check_starttime,starttime/check_starttime, \
 	starttime sudoers_debug))
 $(eval $(call sudoers_test,check_unesc,unescape/check_unesc,strlcpy_unesc \
 	strvec_join sudoers_debug unesc_str))
-$(eval $(call sudoers_test,check_iolog_plugin,iolog_plugin/check_iolog_plugin, \
-	iolog locale pwutil pwutil_impl redblack strlist \
-	sudoers_debug unesc_str,$(T)/libiolog.a $(T)/libeventlog.a))
 
 TESTSUDOERS_OBJS = $(patsubst %,$(SO)/%.o,check_util fmtsudoers \
                    fmtsudoers_cvt group_plugin interfaces locale lookup \

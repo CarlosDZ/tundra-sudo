@@ -41,7 +41,6 @@
 #ifdef STATIC_SUDOERS_PLUGIN
 
 extern struct policy_plugin sudoers_policy;
-extern struct io_plugin sudoers_io;
 extern struct audit_plugin sudoers_audit;
 
 static struct sudo_preload_symbol sudo_rtld_default_symbols[] = {
@@ -54,7 +53,6 @@ static struct sudo_preload_symbol sudo_rtld_default_symbols[] = {
 /* XXX - can we autogenerate these? */
 static struct sudo_preload_symbol sudo_sudoers_plugin_symbols[] = {
     { "sudoers_policy", (void *)&sudoers_policy },
-    { "sudoers_io", (void *)&sudoers_io },
     { "sudoers_audit", (void *)&sudoers_audit },
     { (const char *)0, (void *)0 }
 };
