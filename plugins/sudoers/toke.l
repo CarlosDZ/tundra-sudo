@@ -200,15 +200,11 @@ DEFVAR			[a-z_]+
 				    LEXTRACE("USERGROUP ");
 				    return USERGROUP;
 				case '+':
-				    if (sudoerslval.string[1] == '\0') {
-					parser_leak_remove(LEAK_PTR, sudoerslval.string);
-					free(sudoerslval.string);
-					sudoers_errstr = N_("empty netgroup");
-					LEXTRACE("ERROR ");
-					return ERROR;
-				    }
-				    LEXTRACE("NETGROUP ");
-				    return NETGROUP;
+				    parser_leak_remove(LEAK_PTR, sudoerslval.string);
+				    free(sudoerslval.string);
+				    sudoers_errstr = N_("netgroups are not supported");
+				    LEXTRACE("ERROR ");
+				    return ERROR;
 				}
 			    }
 			    LEXTRACE("WORD(4) ");
@@ -559,11 +555,9 @@ NOFOLLOW[[:blank:]]*:	{
 			}
 
 \+{WORD}		{
-			    /* netgroup */
-			    if (!fill(sudoerstext, sudoersleng))
-				yyterminate();
-			    LEXTRACE("NETGROUP ");
-			    return NETGROUP;
+			    sudoers_errstr = N_("netgroups are not supported");
+			    LEXTRACE("ERROR ");
+			    return ERROR;
 			}
 
 \%:?({WORD}|{ID})	{

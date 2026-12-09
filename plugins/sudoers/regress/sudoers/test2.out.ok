@@ -6,7 +6,6 @@ Defaults:you set_home
 Defaults:us\" set_home
 Defaults:%them set_home
 Defaults:"%: non UNIX 0 c" set_home
-Defaults:+net set_home
 Defaults>someone set_home
 Defaults>"some one" set_home
 
@@ -39,5 +38,4 @@ foo\:bar\" hoste = (root) ALL
 "%:C/non\"UNIX\"0 c" hoste = (root) ALL
 "%:C/non_UNIX_0 c" hostf = (root) ALL
 "%:C/non\'UNIX_3 c" hostg = (root) ALL
-+netgr hosth = (root) ALL
 user ALL = /bin/ls "", /bin/echo " ", /bin/foo"bar ""

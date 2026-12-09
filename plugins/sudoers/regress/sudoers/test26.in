@@ -77,11 +77,9 @@ Defaults pam_setcred
 Defaults pam_session
 Defaults pam_acct_mgmt
 Defaults maxseq=2176782336
-Defaults use_netgroups
 Defaults sudoedit_checkdir
 Defaults !sudoedit_follow
 Defaults always_query_group_plugin
-Defaults netgroup_tuple
 Defaults ignore_audit_errors
 Defaults ignore_iolog_errors
 Defaults ignore_logfile_errors

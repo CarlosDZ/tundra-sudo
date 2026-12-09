@@ -85,7 +85,7 @@ static const char *const retired_defaults[] = {
     "lecture", "lecture_file", "lecture_status_dir", "insults",
     "mail_always", "mail_badpass", "mail_no_user", "mail_no_host",
     "mail_no_perms", "mail_all_cmnds", "mailerpath", "mailerflags", "mailto",
-    "mailfrom", "mailsub",
+    "mailfrom", "mailsub", "use_netgroups", "netgroup_tuple",
     NULL
 };
 

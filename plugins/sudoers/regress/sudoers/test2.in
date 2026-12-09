@@ -31,7 +31,6 @@ Defaults:"you" set_home
 Defaults:"us\"" set_home
 Defaults:"%them" set_home
 Defaults:"%: non UNIX 0 c" set_home
-Defaults:"+net" set_home
 
 # Check quoted runas name in Defaults
 Defaults>"someone" set_home
@@ -49,7 +48,7 @@ Defaults>"some one" set_home
 "foo:bar"	"hostd" = ("root") ALL
 "foo:bar\""	"hoste" = ("root") ALL
 
-# Check quoted group/netgroup name in Cmnd_Spec
+# Check quoted group name in Cmnd_Spec
 "%baz"			"hosta" = ("root") ALL
 "%baz.biz"		"hostb" = ("root") ALL
 "%:C/non UNIX 0 c"	"hostc" = ("root") ALL
@@ -57,7 +56,6 @@ Defaults>"some one" set_home
 "%:C/non\"UNIX\"0 c"	"hoste" = ("root") ALL
 "%:C/non_UNIX_0 c"	"hostf" = ("root") ALL
 "%:C/non\'UNIX_3 c"	"hostg" = ("root") ALL
-"+netgr"		"hosth" = ("root") ALL
 
 # Check that quotes don't need escaping in command and args
 user ALL = /bin/ls "", /bin/echo " ", /bin/foo"bar ""

@@ -8,6 +8,3 @@ millert ALL = ( : wheel ) ALL
 
 # Test RunasUser with %group syntax
 operator ALL = ( %wheel ) ALL
-
-# Test netgroup for user and host
-+netusers +nethosts = ( +netrunas ) ALL
