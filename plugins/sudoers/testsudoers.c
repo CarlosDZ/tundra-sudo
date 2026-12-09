@@ -154,9 +154,7 @@ main(int argc, char *argv[])
 		host = optarg;
 		break;
 	    case 'i':
-		if (strcasecmp(optarg, "ldif") == 0) {
-		    input_format = format_ldif;
-		} else if (strcasecmp(optarg, "sudoers") == 0) {
+		if (strcasecmp(optarg, "sudoers") == 0) {
 		    input_format = format_sudoers;
 		} else {
 		    sudo_warnx(U_("unsupported input format %s"), optarg);
@@ -349,12 +347,6 @@ main(int argc, char *argv[])
     /* Parse the policy file. */
     sudoers_setlocale(SUDOERS_LOCALE_SUDOERS, NULL);
     switch (input_format) {
-    case format_ldif:
-        if (!sudoers_parse_ldif(&parsed_policy, stdin, NULL, true)) {
-	    (void) puts("Parse error in LDIF");
-	    parse_error = true;
-	}
-        break;
     case format_sudoers:
 	if (sudoersparse() != 0)
 	    parse_error = true;

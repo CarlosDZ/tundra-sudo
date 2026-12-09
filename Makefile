@@ -190,9 +190,9 @@ $(eval $(call sudoers_test,check_iolog_plugin,iolog_plugin/check_iolog_plugin, \
 	sudoers_debug unesc_str,$(T)/libiolog.a $(T)/libeventlog.a))
 
 TESTSUDOERS_OBJS = $(patsubst %,$(SO)/%.o,check_util fmtsudoers \
-                   fmtsudoers_cvt group_plugin interfaces ldap_util locale \
-                   lookup parse_ldif sethost sudo_printf sudoers_ctx_free \
-                   testsudoers testsudoers_pwutil tsgetgrpw tsgetusershell) \
+                   fmtsudoers_cvt group_plugin interfaces locale lookup \
+                   sethost sudo_printf sudoers_ctx_free testsudoers \
+                   testsudoers_pwutil tsgetgrpw tsgetusershell) \
                    $(TO)/src/net_ifs.o
 $(SO)/tsgetusershell.o: lib/util/getusershell.c Makefile config.h pathnames.h
 	@mkdir -p $(@D)
