@@ -1,105 +1,105 @@
-## The sudo philosophy
+# tundra-sudo
 
-Sudo is a program designed to allow a sysadmin to give limited root privileges
-to users and log root activity.  The basic philosophy is to give as few
-privileges as possible but still allow people to get their work done.
+sudo for Tundra OS: a fork of sudo 1.9.17p2 cut down to what one person's
+laptop needs. The sudoers policy is built into the binary, authentication goes
+through PAM, and it builds only for Linux with glibc. The commands and their
+options are those of sudo, minus the ones listed below.
 
-## Where to find sudo
+## Usage
 
-Before building sudo, make sure you have the current version.  The
-latest sudo may always be gotten via anonymous ftp from ftp.sudo.ws
-in the directory /pub/sudo/ or from the sudo web site, https://www.sudo.ws/
+```
+sudo command               # as root
+sudo -u user command       # as another user
+sudo -i                    # a login shell as root
+sudoedit /etc/hosts        # edit a file of root with your own editor
+sudo visudo                # edit /etc/sudoers, checked before it is saved
+sudo -l                    # what you may run
+sudo -k                    # forget the password now
+```
 
-The distribution is sudo-M.m.tar.gz where _M_ is the major version
-number and _m_ is the minor version number.  Beta versions of sudo may
-also be available.  If you join the _sudo-workers_ mailing list you
-will get the beta announcements (see the Mailing lists section below).
+## What is not here
 
-## What's new
+| Part | What happens if it is used |
+|------|----------------------------|
+| `-R`/`--chroot`, `--host` and `-h host` | Invalid option; `-h` is only the help |
+| SELinux, AppArmor and Solaris privileges (`-r`, `-t`, `ROLE=`, `TYPE=`, `APPARMOR_PROFILE=`, `PRIVS=`) | Invalid option, or a syntax error in `sudoers` |
+| Session recording (`LOG_INPUT:`, `LOG_OUTPUT:`, `Defaults log_output`, `iolog_*`), `sudoreplay` | Syntax error, or an unknown `Defaults` entry |
+| Remote logs (`sudo_logsrvd`, `sudo_sendlog`, `Defaults log_servers`) | Unknown `Defaults` entry |
+| Intercept and `NOEXEC` (`INTERCEPT:`, `NOEXEC:`, `Defaults intercept`, `noexec`, `log_subcmds`) | Syntax error, or an unknown `Defaults` entry |
+| Plugins: `Plugin` lines in `sudo.conf`, `Defaults group_plugin`, non-Unix groups (`%:group`) | The line is ignored, an unknown `Defaults` entry, or `non-Unix groups are not supported` |
+| Netgroups (`+group`) | `netgroups are not supported` |
+| Mail on failed attempts (`MAIL:`, `Defaults mail*`) | Syntax error, or an unknown `Defaults` entry |
+| The lecture and the insults | Unknown `Defaults` entry |
+| LDAP, SSSD and `cvtsudoers` | Not built |
+| Authentication other than PAM | Not built |
+| Translations | Messages in English |
 
-See the NEWS file for a list of major changes in this release.  For
-a complete list of changes, see the [ChangeLog](ChangeLog).
-For a summary of major changes to the current stable release, see
-https://www.sudo.ws/releases/stable/.
+`visudo` refuses to save a `sudoers` with any of them.
 
-If you are upgrading from an earlier version of Sudo, read
-[docs/UPGRADE.md](docs/UPGRADE.md) for information on changes in
-behavior that may affect you.
+The code of the session recording is still built in, but nothing loads it and
+no setting turns it on. Taking it out would touch the core of the policy in
+some forty places, and the security fixes of sudo would no longer apply there
+as they are.
 
-For a history of sudo see [docs/HISTORY.md](docs/HISTORY.md).
-You can find a list of contributors to sudo in
-[docs/CONTRIBUTORS.md](docs/CONTRIBUTORS.md).
+## Configuration
 
-## Building the release
+`/etc/sudoers` of Tundra:
 
-Read the installation guide, [INSTALL.md](INSTALL.md), before trying
-to build sudo.  Pay special attention to the "OS dependent notes" section.
+```
+Defaults use_pty
+Defaults timestamp_type=tty
+Defaults timestamp_timeout=60
+Defaults secure_path="/usr/local/bin:/usr/bin"
 
-## How to contribute
+root ALL=(ALL:ALL) ALL
+%wheel ALL=(ALL:ALL) ALL
 
-See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for information on
-how you can help contribute to sudo.
+@includedir /etc/sudoers.d
+```
 
-## Copyright
+The members of `wheel` give their password once per terminal, and it holds
+for an hour there; another terminal asks again. Rules of your own go in
+`/etc/sudoers.d`. PAM uses `/etc/pam.d/sudo`, which includes `system-auth`.
+`visudo` and `sudoedit` take the editor from `SUDO_EDITOR`, `VISUAL` or
+`EDITOR`, and else `/usr/bin/vi`.
 
-Sudo is distributed under an ISC-style license.
-Refer to [LICENSE.md](LICENSE.md) for details.
+## The code
 
-## Mailing lists
+The code that comes from sudo keeps its format and its comments, so that the
+security fixes of sudo still apply to it: from a checkout of sudo,
+`git format-patch -1 <commit>` and then `git am -3` here. The parser is
+generated: after a change to `plugins/sudoers/gram.y`, `toke.l` or
+`def_data.in`, `make regen` runs bison, flex and `mkdefaults` again. `make`
+never does it by itself.
 
-#### sudo-announce
+There is no `configure`: `config.h` and `pathnames.h` are fixed for Tundra.
+`arc4random`, `getentropy` and `closefrom` are those of glibc.
 
-This list receives announcements whenever a new version of sudo is
-released.  https://www.sudo.ws/mailman/listinfo/sudo-announce
+## Build and install
 
-#### sudo-blog
+Requires PAM and a C compiler; `make regen` also needs bison, flex and awk.
 
-This list receives a message when a new sudo blog article is
-available.  https://www.sudo.ws/mailman/listinfo/sudo-blog
+```
+make
+make install DESTDIR=...
+```
 
-#### sudo-commits
+`sudo` is installed setuid root, `sudoedit` as a link to it.
 
-This list receives a message for each commit made to the sudo source
-repository.  https://www.sudo.ws/mailman/listinfo/sudo-commits
+## Tests
 
-#### sudo-users
+`make check-unit` builds and runs the regression tests of sudo with ASan and
+UBSan, and runs the fuzzers once over their seeds. `make check` adds, as root,
+a build of sudo that reads its `sudoers` and keeps its timestamps under
+`/var/tmp/tundra-sudo-test`, with a PAM service of its own: the password, the
+hour per terminal, `sudoedit`, `visudo` and the options that are gone. It needs
+`setpriv`, `script` and a `/var/tmp` that allows setuid.
 
-This list is for questions and general discussion about sudo.
-https://www.sudo.ws/mailman/listinfo/sudo-users
+`make fuzz` builds the fuzzers of the policy, of `sudoers` and of `sudo.conf`
+with clang and libFuzzer, and runs each for `FUZZ_TIME` seconds (60 by default)
+without network. Their corpus grows in `build/fuzz/corpus`, and what breaks
+them is kept in `build/fuzz/artifacts`.
 
-#### sudo-workers
+## License
 
-This list is for people working on and porting sudo.
-https://www.sudo.ws/mailman/listinfo/sudo-workers
-
-To subscribe to a list, visit its url (listed above) and enter your
-email address to subscribe.  Digest versions are available but these are
-fairly low traffic lists so the digest versions are not a significant win.
-
-Mailing list archives are also available.  See the mailing list web sites
-for the appropriate links.
-
-## Sudo web page
-
-There is a sudo web page at https://www.sudo.ws/ that contains
-documentation, downloads, a bug tracker, the source repo, the sudo
-blog, information about beta versions and other useful info.
-
-## Filing bug reports/issues
-
-If you believe you have found a bug, you can either file a bug
-report in the sudo bug database, https://bugzilla.sudo.ws/, or open
-a [GitHub issue](https://github.com/sudo-project/sudo/issues),
-whichever you find easier.  If you would prefer to use email,
-messages may be sent to the [sudo-workers@sudo.ws mailing
-list](https://www.sudo.ws/mailman/listinfo/sudo-workers) (public)
-or to sudo@sudo.ws (private).
-
-For sudo's security policy and how to report security issues, see
-[docs/SECURITY.md](docs/SECURITY.md).
-
-Please check [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
-*before* submitting a bug report.  When reporting bugs, be sure to
-include the version of sudo you are using, the operating system
-and/or distro that is affected, and, if possible, step-by-step
-instructions to reproduce the problem.
+ISC, as sudo: see `LICENSE.md`.
