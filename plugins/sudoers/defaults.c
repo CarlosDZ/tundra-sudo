@@ -93,7 +93,8 @@ static const char *const retired_defaults[] = {
     "iolog_file", "iolog_flush", "iolog_user", "iolog_group", "iolog_mode",
     "maxseq", "ignore_iolog_errors", "log_passwords", "passprompt_regex",
     "noexec", "intercept", "intercept_allow_setid", "intercept_authenticate",
-    "intercept_type", "intercept_verify", "log_subcmds",
+    "intercept_type", "intercept_verify", "log_subcmds", "group_plugin",
+    "always_query_group_plugin",
     NULL
 };
 

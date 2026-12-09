@@ -65,7 +65,6 @@ Defaults pam_session
 Defaults pam_acct_mgmt
 Defaults sudoedit_checkdir
 Defaults !sudoedit_follow
-Defaults always_query_group_plugin
 Defaults ignore_audit_errors
 Defaults ignore_logfile_errors
 Defaults !match_group_by_gid

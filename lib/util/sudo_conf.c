@@ -85,13 +85,11 @@ struct sudo_conf_settings {
 
 static int parse_debug(const char *entry, const char *conf_file, unsigned int lineno);
 static int parse_path(const char *entry, const char *conf_file, unsigned int lineno);
-static int parse_plugin(const char *entry, const char *conf_file, unsigned int lineno);
 static int parse_variable(const char *entry, const char *conf_file, unsigned int lineno);
 
 static struct sudo_conf_table sudo_conf_table[] = {
     { "Debug", sizeof("Debug") - 1, parse_debug },
     { "Path", sizeof("Path") - 1, parse_path },
-    { "Plugin", sizeof("Plugin") - 1, parse_plugin },
     { "Set", sizeof("Set") - 1, parse_variable },
     { NULL }
 };
@@ -306,88 +304,6 @@ oom:
 	free(debug_file->debug_file);
 	free(debug_file->debug_flags);
 	free(debug_file);
-    }
-    debug_return_int(-1);
-}
-
-/*
- * "Plugin symbol /path/to/log args..."
- */
-static int
-parse_plugin(const char *entry, const char *conf_file, unsigned int lineno)
-{
-    struct plugin_info *info = NULL;
-    const char *ep, *path, *symbol;
-    const char *entry_end = entry + strlen(entry);
-    char **options = NULL;
-    size_t pathlen, symlen;
-    unsigned int nopts = 0;
-    debug_decl(parse_plugin, SUDO_DEBUG_UTIL);
-
-    /* Parse symbol. */
-    symbol = sudo_strsplit(entry, entry_end, " \t", &ep);
-    if (symbol == NULL)
-	debug_return_int(false);	/* not enough fields */
-    symlen = (size_t)(ep - symbol);
-
-    /* Parse path. */
-    path = sudo_strsplit(NULL, entry_end, " \t", &ep);
-    if (path == NULL)
-	debug_return_int(false);	/* not enough fields */
-    pathlen = (size_t)(ep - path);
-
-    /* Split options into an array if present. */
-    while (isblank((unsigned char)*ep))
-	ep++;
-    if (*ep != '\0') {
-	/* Count number of options and allocate array. */
-	const char *cp, *opt = ep;
-
-	/* Count and allocate options array. */
-	for (nopts = 0, cp = sudo_strsplit(opt, entry_end, " \t", &ep);
-	    cp != NULL; cp = sudo_strsplit(NULL, entry_end, " \t", &ep)) {
-	    nopts++;
-	}
-	options = reallocarray(NULL, nopts + 1, sizeof(*options));
-	if (options == NULL)
-	    goto oom;
-
-	/* Fill in options array. */
-	for (nopts = 0, cp = sudo_strsplit(opt, entry_end, " \t", &ep);
-	    cp != NULL; cp = sudo_strsplit(NULL, entry_end, " \t", &ep)) {
-	    options[nopts] = strndup(cp, (size_t)(ep - cp));
-	    if (options[nopts] == NULL)
-		goto oom;
-	    nopts++;
-	}
-	options[nopts] = NULL;
-    }
-
-    info = calloc(1, sizeof(*info));
-    if (info == NULL)
-	    goto oom;
-    info->symbol_name = strndup(symbol, symlen);
-    if (info->symbol_name == NULL)
-	    goto oom;
-    info->path = strndup(path, pathlen);
-    if (info->path == NULL)
-	    goto oom;
-    info->options = options;
-    info->lineno = lineno;
-    TAILQ_INSERT_TAIL(&sudo_conf_data.plugins, info, entries);
-
-    debug_return_int(true);
-oom:
-    sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
-    if (options != NULL) {
-	while (nopts)
-	    free(options[--nopts]);
-	free(options);
-    }
-    if (info != NULL) {
-	free(info->symbol_name);
-	free(info->path);
-	free(info);
     }
     debug_return_int(-1);
 }

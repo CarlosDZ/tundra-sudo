@@ -197,6 +197,13 @@ DEFVAR			[a-z_]+
 					LEXTRACE("ERROR ");
 					return ERROR;
 				    }
+				    if (sudoerslval.string[1] == ':') {
+					parser_leak_remove(LEAK_PTR, sudoerslval.string);
+					free(sudoerslval.string);
+					sudoers_errstr = N_("non-Unix groups are not supported");
+					LEXTRACE("ERROR ");
+					return ERROR;
+				    }
 				    LEXTRACE("USERGROUP ");
 				    return USERGROUP;
 				case '+':
@@ -521,7 +528,11 @@ NOFOLLOW[[:blank:]]*:	{
 			}
 
 \%:?({WORD}|{ID})	{
-			    /* group */
+			    if (sudoerstext[1] == ':') {
+				sudoers_errstr = N_("non-Unix groups are not supported");
+				LEXTRACE("ERROR ");
+				return ERROR;
+			    }
 			    if (!fill(sudoerstext, sudoersleng))
 				yyterminate();
 			    LEXTRACE("USERGROUP ");

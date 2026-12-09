@@ -1,7 +1,5 @@
 Parses OK
 
-Defaults always_query_group_plugin
-
 root ALL = (root : wheel) ALL
 millert ALL = (root : wheel) ALL
 %sudo ALL = (root : ALL) ALL
