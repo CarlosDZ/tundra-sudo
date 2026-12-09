@@ -1,0 +1,7 @@
+name=tundra-sudo
+author=CarlosDZ
+version=1.0_0
+v_date=2026-12-03
+license=ISC
+description=Run commands as another user, a trimmed fork of sudo 1.9.17p2
+

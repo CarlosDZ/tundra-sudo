@@ -1,0 +1,2 @@
+^(docker|docs|etc|examples|include|lib|logsrvd|m4|plugins|po|scripts|src)/
+^(autogen\.sh|configure|config\.h\.in|pathnames\.h\.in)$
