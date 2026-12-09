@@ -1,0 +1,9 @@
+Defaults use_pty
+Defaults timestamp_type=tty
+Defaults timestamp_timeout=60
+Defaults secure_path="/usr/local/bin:/usr/bin"
+
+root ALL=(ALL:ALL) ALL
+%wheel ALL=(ALL:ALL) ALL
+
+@includedir /etc/sudoers.d

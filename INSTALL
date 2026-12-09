@@ -1,0 +1,10 @@
+case "${ACTION}" in
+post)
+	if [ -f etc/sudoers ]; then
+		chmod 0440 etc/sudoers
+	fi
+	if [ ! -d etc/sudoers.d ]; then
+		install -dm750 etc/sudoers.d
+	fi
+	;;
+esac

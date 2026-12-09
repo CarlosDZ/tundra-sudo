@@ -292,7 +292,22 @@ regen:
 
 check: check-unit
 
+install: all
+	install -Dm4755 $(BUILD)/sudo $(DESTDIR)$(PREFIX)/bin/sudo
+	ln -sf sudo $(DESTDIR)$(PREFIX)/bin/sudoedit
+	install -Dm755 $(BUILD)/visudo $(DESTDIR)$(PREFIX)/bin/visudo
+	install -Dm440 data/sudoers $(DESTDIR)$(SYSCONFDIR)/sudoers
+	install -dm750 $(DESTDIR)$(SYSCONFDIR)/sudoers.d
+	install -Dm644 data/sudo.pam $(DESTDIR)$(SYSCONFDIR)/pam.d/sudo
+	install -Dm644 LICENSE.md \
+		$(DESTDIR)$(PREFIX)/share/licenses/tundra-sudo/LICENSE.md
+
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/sudo $(DESTDIR)$(PREFIX)/bin/sudoedit \
+		$(DESTDIR)$(PREFIX)/bin/visudo
+	rm -rf $(DESTDIR)$(PREFIX)/share/licenses/tundra-sudo
+
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all check check-unit clean regen fuzz
+.PHONY: all check check-unit clean regen fuzz install uninstall
