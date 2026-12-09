@@ -29,22 +29,22 @@ static const char *sudo_usage1[] = {
     NULL
 };
 static const char *sudo_usage2[] = {
-    "-v [-ABkNnS] @BSDAUTH_USAGE@[-g group] [-h host] [-p prompt] [-u user]",
+    "-v [-ABkNnS] [-g group] [-h host] [-p prompt] [-u user]",
     NULL
 };
 static const char *sudo_usage3[] = {
-    "-l [-ABkNnS] @BSDAUTH_USAGE@[-g group] [-h host] [-p prompt] [-U user]",
+    "-l [-ABkNnS] [-g group] [-h host] [-p prompt] [-U user]",
     "[-u user] [command [arg ...]]",
     NULL
 };
 static const char *sudo_usage4[] = {
-    "[-ABbEHkNnPS] @BSDAUTH_USAGE@@SELINUX_USAGE@[-C num] @LOGINCAP_USAGE@[-D directory]",
+    "[-ABbEHkNnPS] [-C num] [-D directory]",
     "[-g group] [-h host] [-p prompt] [-R directory] [-T timeout]",
     "[-u user] [VAR=value] [-i | -s] [command [arg ...]]",
     NULL
 };
 static const char *sudo_usage5[] = {
-    "-e [-ABkNnS] @BSDAUTH_USAGE@@SELINUX_USAGE@[-C num] @LOGINCAP_USAGE@[-D directory]",
+    "-e [-ABkNnS] [-C num] [-D directory]",
     "[-g group] [-h host] [-p prompt] [-R directory] [-T timeout]",
     "[-u user] file ...",
     NULL
@@ -64,7 +64,7 @@ static const char *sudoedit_usage1[] = {
 };
 static const char *sudoedit_usage2[] = {
     /* Same as sudo_usage5 but no -e flag. */
-    "[-ABkNnS] @BSDAUTH_USAGE@@SELINUX_USAGE@[-C num] @LOGINCAP_USAGE@[-D directory]",
+    "[-ABkNnS] [-C num] [-D directory]",
     "[-g group] [-h host] [-p prompt] [-R directory] [-T timeout]",
     "[-u user] file ...",
     NULL
