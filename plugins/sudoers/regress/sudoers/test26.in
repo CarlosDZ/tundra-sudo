@@ -9,17 +9,10 @@ Defaults log_format=json
 Defaults syslog=auth, syslog_badpri=alert, syslog_goodpri=notice
 Defaults syslog_maxlen=2048
 Defaults !loglinelen, log_year, log_host
-Defaults !mailerpath, mailerflags="-t", mailfrom="sudo@sudo.ws", mailto="root@localhost", mailsub="*** Sudo information for %h ***"
 
 # All other Defaults settings
 Defaults long_otp_prompt
 Defaults ignore_dot
-Defaults !mail_always
-Defaults !mail_badpass
-Defaults !mail_no_user
-Defaults !mail_no_host
-Defaults !mail_no_perms
-Defaults !mail_all_cmnds
 Defaults authenticate
 Defaults root_sudo
 Defaults shell_noargs

@@ -539,16 +539,6 @@ NOLOG_INPUT[[:blank:]]*:	{
 			    	return NOLOG_INPUT;
 			}
 
-MAIL[[:blank:]]*:	{
-			    	LEXTRACE("MAIL ");
-			    	return MAIL;
-			}
-
-NOMAIL[[:blank:]]*:	{
-			    	LEXTRACE("NOMAIL ");
-			    	return NOMAIL;
-			}
-
 FOLLOW[[:blank:]]*:	{
 			    	LEXTRACE("FOLLOW ");
 			    	return FOLLOWLNK;
