@@ -1,7 +1,7 @@
 # Template file for 'tundra-sudo'
 pkgname=tundra-sudo
 version=1.0
-revision=0
+revision=1
 build_style=gnu-makefile
 make_check_target=check-unit
 conf_files="/etc/sudoers /etc/pam.d/sudo"
