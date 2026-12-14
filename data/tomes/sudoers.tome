@@ -1,0 +1,47 @@
+name = sudoers
+path = /etc/sudoers
+with = sudo
+brief = who may run what with sudo
+shelf = security
+usage = <who:user> ALL=(<as:user>) <commands:text>
+
+concept Rules {
+	keys = rule user group runas command all
+	text = "A rule is a line: who, the host, as whom, and the commands.
+	%wheel ALL=(ALL:ALL) ALL lets the members of wheel run any command as
+	any user and group. A command is a full path, with its arguments or
+	not; ALL is any. NOPASSWD: before the commands skips the password."
+}
+
+concept Defaults of Tundra {
+	keys = defaults settings timestamp pty path
+	text = "use_pty runs the command in its own terminal. timestamp_type=tty
+	and timestamp_timeout=60 keep the password an hour in each terminal.
+	secure_path sets PATH for the command to /usr/local/bin:/usr/bin."
+}
+
+concept Files of rules {
+	keys = include includedir sudoers.d
+	text = "@includedir /etc/sudoers.d reads the files there, in order. A
+	file whose name has a dot or ends in ~ is skipped. Edit them with
+	[[visudo]] -f, so they are checked before they are saved."
+}
+
+concept Aliases {
+	keys = alias user_alias cmnd_alias runas_alias
+	text = "User_Alias, Runas_Alias, Host_Alias and Cmnd_Alias give a name,
+	in capitals, to a list: Cmnd_Alias NET = /usr/bin/tundra-ip. A rule can
+	use the name in place of the list."
+}
+
+task Let a user run anything as root {
+	keys = admin wheel group add user
+	command = sudo usermod -aG wheel <user:user>
+	text = "The members of wheel may run anything as anyone, with their own
+	password."
+}
+
+task Add a file of rules {
+	keys = new rule
+	command = sudo visudo -f /etc/sudoers.d/<name:text>
+}

@@ -1,0 +1,53 @@
+name = sudoedit
+with = sudo
+brief = edit files as another user, with your own editor
+shelf = security
+usage = sudoedit [options] <file:file>...
+
+flag -u, --user <user:user> {
+	brief = edit as <user> instead of root
+}
+
+flag -g, --group <group:group> {
+	brief = edit with <group> as the primary group
+}
+
+flag -k, --reset-timestamp {
+	brief = ask for the password again, ignoring the one kept
+}
+
+flag -n, --non-interactive {
+	brief = never ask; fail if a password is needed
+}
+
+flag -S, --stdin {
+	brief = read the password from standard input
+}
+
+task Edit a file of root {
+	keys = edit system file configuration hosts
+	command = sudoedit <file:file>
+}
+
+concept How it edits {
+	keys = editor copy temporary safe
+	text = "sudoedit copies each file, opens the copies in your editor as
+	you, and writes them back as the target user when the editor ends. The
+	editor never runs as root. A file that did not change is not written."
+}
+
+env SUDO_EDITOR {
+	brief = the editor; else VISUAL, else EDITOR, else /usr/bin/vi
+}
+
+env VISUAL {
+	brief = the editor, when SUDO_EDITOR is not set
+}
+
+env EDITOR {
+	brief = the editor, when neither SUDO_EDITOR nor VISUAL are set
+}
+
+exit 1 {
+	brief = a file could not be edited or written back
+}

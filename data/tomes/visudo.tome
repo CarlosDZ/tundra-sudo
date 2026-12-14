@@ -1,0 +1,72 @@
+name = visudo
+with = sudo
+brief = edit the sudoers file, checked before it is saved
+shelf = security
+usage = visudo [options]
+
+flag -f, --file <file:file> {
+	brief = edit or check <file> instead of /etc/sudoers
+}
+
+flag -c, --check {
+	brief = only check the syntax, and change nothing
+}
+
+flag -I, --no-includes {
+	brief = do not edit the files it includes
+}
+
+flag -q, --quiet {
+	brief = shorter messages for the errors
+}
+
+flag -s, --strict {
+	brief = also reject aliases that are used but not defined, or that loop
+}
+
+mode -h {
+	brief = print the help
+	usage = visudo -h
+}
+
+mode -V {
+	brief = print the version
+	usage = visudo -V
+}
+
+task Edit the rules of sudo {
+	keys = edit sudoers rules permissions
+	command = sudo visudo
+}
+
+task Add a file of rules {
+	keys = new rule user sudoers.d
+	command = sudo visudo -f /etc/sudoers.d/<name:text>
+	text = "A file of /etc/sudoers.d whose name has no dot and does not end
+	in ~. See [[sudoers]]."
+}
+
+task Check the rules {
+	keys = check syntax validate
+	command = sudo visudo -c
+}
+
+concept How it saves {
+	keys = lock syntax error save
+	text = "visudo locks the file, opens a copy in your editor and checks it
+	when the editor ends. With an error it asks what to do: e edits again,
+	x leaves without saving, and Q saves anyway. What this sudo leaves out
+	is an error too; see [[sudo#What this sudo leaves out]]."
+}
+
+env SUDO_EDITOR {
+	brief = the editor; else VISUAL, else EDITOR, else /usr/bin/vi
+}
+
+exit 0 {
+	brief = saved, or the check found no error
+}
+
+exit 1 {
+	brief = an error in the file, or it could not be saved
+}

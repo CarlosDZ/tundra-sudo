@@ -17,9 +17,9 @@ sudo -l                    # what you may run
 sudo -k                    # forget the password now
 ```
 
-There are no man pages yet: those of sudo tell of what this fork took out, and
-they will be adapted when Tundra has a man reader. Until then, this README and
-`sudo --help` are the reference.
+The manual is in the tomes of `data/tomes/`, read with tundra-tome:
+`tome sudo`, `tome sudoedit`, `tome visudo` and `tome sudoers`. The man pages
+of sudo are not installed: they tell of what this fork took out.
 
 ## What is not here
 
@@ -93,8 +93,9 @@ make install DESTDIR=...
 ## Tests
 
 `make check-unit` builds and runs the regression tests of sudo with ASan and
-UBSan, and runs the fuzzers once over their seeds. `make check` adds, as root,
-a build of sudo that reads its `sudoers` and keeps its timestamps under
+UBSan, and runs the fuzzers once over their seeds. `make check` opens each
+tome with `../tundra-tome/tome` when it is there, or with `TOME`, and adds, as
+root, a build of sudo that reads its `sudoers` and keeps its timestamps under
 `/var/tmp/tundra-sudo-test`, with a PAM service of its own: the password, the
 hour per terminal, `sudoedit`, `visudo` and the options that are gone. It needs
 `setpriv`, `script` and a `/var/tmp` that allows setuid.

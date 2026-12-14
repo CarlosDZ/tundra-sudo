@@ -320,6 +320,7 @@ $(SYS_BUILD)/visudo: $(VISUDO_SRCS:%.c=$(SYS_OBJ)/%.o) \
 	$(CC) $(CFLAGS) $(LDFLAGS) $(TUNDRA_LDHARDEN) -o $@ $^ -lpthread
 
 check: all check-unit $(SYS_BUILD)/sudo $(SYS_BUILD)/visudo
+	@sh tests/tomes.sh
 	@sh tests/sys/run.sh $(SYS_ROOT)
 
 install: all
@@ -329,12 +330,14 @@ install: all
 	install -Dm440 data/sudoers $(DESTDIR)$(SYSCONFDIR)/sudoers
 	install -dm750 $(DESTDIR)$(SYSCONFDIR)/sudoers.d
 	install -Dm644 data/sudo.pam $(DESTDIR)$(SYSCONFDIR)/pam.d/sudo
+	install -Dm644 -t $(DESTDIR)$(PREFIX)/share/tundra/tome data/tomes/*.tome
 	install -Dm644 LICENSE.md \
 		$(DESTDIR)$(PREFIX)/share/licenses/tundra-sudo/LICENSE.md
 
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/sudo $(DESTDIR)$(PREFIX)/bin/sudoedit \
 		$(DESTDIR)$(PREFIX)/bin/visudo
+	rm -f $(patsubst data/tomes/%,$(DESTDIR)$(PREFIX)/share/tundra/tome/%,$(wildcard data/tomes/*.tome))
 	rm -rf $(DESTDIR)$(PREFIX)/share/licenses/tundra-sudo
 
 clean:

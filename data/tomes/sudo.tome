@@ -1,0 +1,214 @@
+name = sudo
+brief = run a command as another user
+shelf = security
+usage = sudo [options] <command:text>...
+
+type group {
+	run = cut -d: -f1 /etc/group
+}
+
+flag -u, --user <user:user> {
+	brief = run as <user> instead of root
+	text = "A name, or a number after #: -u #1000."
+}
+
+flag -g, --group <group:group> {
+	brief = run with <group> as the primary group
+}
+
+flag -E, --preserve-env {
+	brief = keep the environment of the user
+	text = "--preserve-env=PATH,LANG keeps only the variables listed. The
+	rules of [[sudoers]] must allow it."
+}
+
+flag -H, --set-home {
+	brief = set HOME to the home of the target user
+}
+
+flag -D, --chdir <dir:dir> {
+	brief = run the command in <dir>
+	text = "The rules of [[sudoers]] must allow it."
+}
+
+flag -b, --background {
+	brief = run the command in the background
+}
+
+flag -k, --reset-timestamp {
+	brief = ask for the password again, ignoring the one kept
+	text = "Alone, it forgets the password of this terminal now. With a
+	command, it asks for this command and keeps nothing."
+}
+
+flag -N, --no-update {
+	brief = do not keep the password after this command
+}
+
+flag -n, --non-interactive {
+	brief = never ask; fail if a password is needed
+}
+
+flag -S, --stdin {
+	brief = read the password from standard input
+}
+
+flag -A, --askpass {
+	brief = ask for the password with the program in SUDO_ASKPASS
+}
+
+flag -p, --prompt <prompt:text> {
+	brief = the question for the password
+	text = "%u is the user, %U the target user, %h the host and %% a %."
+}
+
+flag -B, --bell {
+	brief = ring the bell when asking for the password
+}
+
+flag -P, --preserve-groups {
+	brief = keep the groups of the user
+}
+
+flag -C, --close-from <fd:number> {
+	brief = close the descriptors from <fd> up
+	text = "From 3 up; the rules of [[sudoers]] must allow it."
+}
+
+flag -T, --command-timeout <time:text> {
+	brief = end the command after <time>
+	text = "Seconds, or a time like 1h30m. The rules of [[sudoers]] must
+	allow it with Defaults user_command_timeouts."
+}
+
+flag -U, --other-user <other:user> {
+	brief = with -l, the rules of <other> instead of yours
+}
+
+mode -i {
+	brief = a login shell as the target user
+	usage = sudo -i [-u <user:user>] [<command:text>...]
+	text = "With a command, the login shell of the user runs it."
+}
+
+mode -s {
+	brief = the shell of SHELL as the target user
+	usage = sudo -s [-u <user:user>] [<command:text>...]
+}
+
+mode -e {
+	brief = edit files as another user, as sudoedit
+	usage = sudo -e [-u <user:user>] <file:file>...
+	text = "The same as [[sudoedit]]."
+}
+
+mode -l {
+	brief = what you may run, or whether you may run a command
+	usage = sudo -l [-U <other:user>] [-u <user:user>] [<command:text>...]
+	text = "Twice, -ll, in a longer form."
+}
+
+mode -v {
+	brief = renew the password kept, without running a command
+	usage = sudo -v
+}
+
+mode -K {
+	brief = remove the password kept, in every terminal
+	usage = sudo -K
+}
+
+mode -h {
+	brief = print the help
+	usage = sudo -h
+}
+
+mode -V {
+	brief = print the version
+	usage = sudo -V
+}
+
+task Run a command as root {
+	keys = admin administrator superuser privileges
+	command = sudo <command:text>
+}
+
+task Run a command as another user {
+	keys = switch user identity
+	command = sudo -u <user:user> <command:text>
+}
+
+task Open a shell as root {
+	keys = root shell login su
+	command = sudo -i
+}
+
+task Edit a file of root {
+	keys = edit system file configuration
+	command = sudoedit <file:file>
+}
+
+task See what you may run {
+	keys = list rules permissions allowed
+	command = sudo -l
+}
+
+task Forget the password now {
+	keys = lock logout password timestamp
+	command = sudo -k
+}
+
+concept The password, an hour in each terminal {
+	keys = password timestamp cache timeout terminal tty
+	text = "The members of wheel give their own password. It is kept for an
+	hour in the terminal where it was given; another terminal asks again.
+	-k forgets it in this terminal, and -K in all of them."
+}
+
+concept The environment of the command {
+	keys = environment variables path env
+	text = "The command gets a clean environment, with PATH set to
+	/usr/local/bin:/usr/bin. SUDO_USER, SUDO_UID, SUDO_GID, SUDO_HOME and
+	SUDO_COMMAND tell it who ran it and what."
+}
+
+concept What this sudo leaves out {
+	keys = chroot host selinux apparmor recording sudoreplay ldap plugins
+	text = "tundra-sudo is a fork of sudo 1.9.17p2 cut down for one person's
+	machine. -R and --chroot, -h with a host, the SELinux and AppArmor
+	options, session recording and sudoreplay, remote logs, intercept,
+	plugins, netgroups, mail, the lecture, the insults, LDAP and
+	authentication other than PAM are not here: their options are invalid,
+	and [[visudo]] refuses a [[sudoers]] that uses them."
+}
+
+file /etc/sudoers {
+	brief = who may run what
+	text = "See [[sudoers]], and edit it with [[visudo]]."
+}
+
+file /etc/sudoers.d {
+	brief = rules of your own, read after /etc/sudoers
+}
+
+file /etc/pam.d/sudo {
+	brief = how sudo asks for the password, through PAM
+}
+
+file /run/sudo/ts {
+	brief = the passwords kept, per user and terminal
+}
+
+env SUDO_ASKPASS {
+	brief = the program -A runs to ask for the password
+}
+
+env SUDO_USER {
+	brief = set for the command: the user who ran sudo
+}
+
+exit 1 {
+	brief = sudo could not run the command
+	text = "A wrong password, a command not allowed or not found, or an
+	invalid option. Otherwise sudo exits with the status of the command."
+}
